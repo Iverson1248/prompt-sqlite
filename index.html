@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ef">
+  <title>提示詞筆記</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./vendor/sql-wasm.js"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="top"><div class="frame topline">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true">✳</span> 提示詞筆記</a>
+    <span class="storage"><i></i> 本機 SQLite</span>
+  </div></header>
+  <main class="frame">
+    <section class="intro">
+      <div><h1>我的提示詞庫</h1><p>收好寫過的提示詞，下次直接用。</p></div>
+      <button id="add" class="primary" disabled><span aria-hidden="true">＋</span> 新增提示詞</button>
+    </section>
+    <div class="layout">
+      <aside aria-label="提示詞篩選">
+        <nav class="views" aria-label="檢視">
+          <button id="all" aria-pressed="true" disabled><span aria-hidden="true">▤</span> 全部提示詞 <b id="total">0</b></button>
+          <button id="favorites" aria-pressed="false" disabled><span aria-hidden="true">☆</span> 我的收藏 <b id="starCount">0</b></button>
+        </nav>
+        <div class="tagPanel"><h2>標籤</h2><div id="tags"></div></div>
+        <div class="backup"><h2>資料備份</h2>
+          <button id="export" disabled>↓ 匯出 SQLite</button>
+          <button id="import" disabled>↑ 匯入備份</button>
+          <input id="file" type="file" accept=".sqlite,.sqlite3,.db" hidden>
+        </div>
+      </aside>
+      <section class="library" aria-label="提示詞清單">
+        <div class="toolbar">
+          <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜尋標題、內容、標籤…" aria-label="搜尋提示詞" disabled></label>
+          <select id="sort" aria-label="排序" disabled><option value="recent">最近更新</option><option value="oldest">最早更新</option><option value="title">標題排序</option></select>
+        </div>
+        <div class="results"><h2 id="viewTitle">全部提示詞</h2><span id="count"></span></div>
+        <div id="cards"><div class="empty"><p>正在開啟 SQLite 資料庫…</p></div></div>
+      </section>
+    </div>
+  </main>
+  <dialog id="editor">
+    <form id="promptForm">
+      <div class="dialogHead"><h2 id="editorTitle">新增提示詞</h2><button type="button" class="icon" id="closeEditor" aria-label="關閉">×</button></div>
+      <label>標題 <input name="title" required maxlength="150" placeholder="例如：把會議逐字稿整理成摘要"></label>
+      <label>提示詞 <textarea name="body" required rows="7" placeholder="在這裡輸入提示詞全文"></textarea></label>
+      <label>標籤 <input name="tags" placeholder="用逗號分隔，例如：工作、寫作"></label>
+      <label>備註 <textarea name="notes" rows="2" placeholder="記下使用情境或心得（選填）"></textarea></label>
+      <p id="formError" class="error" role="alert" hidden></p>
+      <div class="dialogActions"><button type="button" id="delete" class="danger" hidden>刪除</button><button type="button" id="cancel">取消</button><button type="submit" class="primary" id="save">儲存提示詞</button></div>
+    </form>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
