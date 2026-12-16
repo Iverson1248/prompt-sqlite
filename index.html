@@ -26,6 +26,7 @@
           <button id="favorites" aria-pressed="false" disabled><span aria-hidden="true">☆</span> 我的收藏 <b id="starCount">0</b></button>
         </nav>
         <div class="tagPanel"><h2>標籤</h2><div id="tags"></div></div>
+        <div class="tagPanel"><a href="#github-library">GitHub 紀錄 ↓</a></div>
         <div class="backup"><h2>資料備份</h2>
           <button id="export" disabled>↓ 匯出 SQLite</button>
           <button id="import" disabled>↑ 匯入備份</button>
@@ -41,6 +42,10 @@
         <div id="cards"><div class="empty"><p>正在開啟 SQLite 資料庫…</p></div></div>
       </section>
     </div>
+    <section id="github-library" aria-labelledby="github-heading">
+      <div class="results"><h2 id="github-heading">GitHub 紀錄</h2><button id="addRepository" class="primary" disabled>＋ 新增紀錄</button></div>
+      <div id="repositoryCards" class="repositoryCards"></div>
+    </section>
   </main>
   <dialog id="editor">
     <form id="promptForm">
@@ -51,6 +56,18 @@
       <label>備註 <textarea name="notes" rows="2" placeholder="記下使用情境或心得（選填）"></textarea></label>
       <p id="formError" class="error" role="alert" hidden></p>
       <div class="dialogActions"><button type="button" id="delete" class="danger" hidden>刪除</button><button type="button" id="cancel">取消</button><button type="submit" class="primary" id="save">儲存提示詞</button></div>
+    </form>
+  </dialog>
+  <dialog id="repositoryEditor" aria-labelledby="repositoryEditorTitle">
+    <form id="repositoryForm">
+      <div class="dialogHead"><h2 id="repositoryEditorTitle">新增 GitHub 紀錄</h2></div>
+      <label>GitHub 網址 <input name="url" type="url" required placeholder="https://github.com/owner/repository"></label>
+      <div class="repositoryLookup"><button type="button" id="lookupRepository">帶入 GitHub 標題與 Star</button><span id="repositoryLookupStatus" role="status"></span></div>
+      <label>標題 <input name="title" maxlength="150" placeholder="留空時使用儲存庫名稱"></label>
+      <label>用途 <input name="purpose" placeholder="例如：本機執行 AI 模型"></label>
+      <label>備註 <textarea name="notes" rows="3"></textarea></label>
+      <p id="repositoryError" class="error" role="alert" hidden></p>
+      <div class="dialogActions"><button type="button" id="deleteRepository" class="danger" hidden>刪除</button><button type="button" id="cancelRepository">取消</button><button type="submit" class="primary" id="saveRepository">儲存紀錄</button></div>
     </form>
   </dialog>
   <div id="toast" role="status" hidden></div>

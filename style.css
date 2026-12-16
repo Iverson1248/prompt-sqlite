@@ -54,7 +54,13 @@ button[aria-pressed="true"] { border-color: #ead2c2; background: var(--tint); co
 .results { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin: 1.45rem 0 .8rem; }
 .results h2 { font-size: 1.18rem; overflow-wrap: anywhere; }
 .results span { font-size: .82rem; color: var(--muted); white-space: nowrap; }
-#cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+#cards, .repositoryCards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+#github-library { padding-bottom: 50px; border-top: 1px solid var(--line); scroll-margin-top: 12px; }
+.tagPanel a, .repositoryLink { color: var(--accent); overflow-wrap: anywhere; font-size: .88rem; }
+.repositoryLookup { display: flex; gap: .7rem; align-items: center; flex-wrap: wrap; font-size: .85rem; }
+.repositoryNotes { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); font-size: .88rem; }
+.repositoryCards .cardFoot { flex-wrap: wrap; }
+.repositoryActions { display: flex; gap: .4rem; }
 .empty { grid-column: 1 / -1; display: grid; justify-items: center; gap: .65rem; text-align: center; padding: 55px 20px; border: 1px dashed #cfc6b6; border-radius: 14px; background: #fbf9f4; color: var(--muted); }
 .empty strong { color: var(--ink); font-size: 1.18rem; }
 .empty .mark { margin-bottom: .35rem; }
@@ -84,7 +90,7 @@ textarea { resize: vertical; }
   .frame { width: calc(100% - 36px); }
   .layout { grid-template-columns: 156px minmax(0, 1fr); gap: 17px; }
   aside { padding-right: 12px; }
-  #cards { grid-template-columns: minmax(0, 1fr); }
+  #cards, .repositoryCards { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 560px) {
   .intro { padding-block: 32px 20px; align-items: start; flex-direction: column; }

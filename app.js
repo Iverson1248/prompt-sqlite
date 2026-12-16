@@ -1,4 +1,5 @@
 import { cleanBackup, openStorage, put } from './database.js';
+import { setupRepositories } from './repositories.js';
 
 const $ = id => document.getElementById(id);
 const form = $('promptForm');
@@ -14,6 +15,7 @@ const comparison = {
 const updates = typeof BroadcastChannel === 'function' ? new BroadcastChannel(`prompt-notes:${new URL('./', location.href)}`) : null;
 let SQL;
 let storage;
+let refreshRepositories;
 let rows = [];
 let view = 'all';
 let activeTag = '';
@@ -229,13 +231,14 @@ $('file').onchange = async () => {
   $('import').disabled = true;
   try {
     const backup = cleanBackup(SQL, new Uint8Array(await file.arrayBuffer()));
-    if (!confirm(`備份內有 ${backup.count} 則提示詞。匯入會取代目前的整個提示詞庫，確定匯入嗎？`)) return;
+    if (!confirm(`備份內有 ${backup.count} 則提示詞與 ${backup.repositoryCount} 筆 GitHub 紀錄。匯入會取代目前的所有資料，確定匯入嗎？`)) return;
     await storage.restore(backup.bytes);
     updates?.postMessage('saved');
     rows = await storage.read();
     $('search').value = '';
     switchView('all');
-    notify(`已匯入 ${backup.count} 則提示詞`);
+    await refreshRepositories();
+    notify(`已匯入 ${backup.count} 則提示詞與 ${backup.repositoryCount} 筆 GitHub 紀錄`);
   } catch (error) {
     notify(/^[\u4e00-\u9fff]/.test(error.message) ? error.message : '無法匯入，請選擇有效的提示詞筆記備份。');
   } finally {
@@ -254,15 +257,18 @@ try {
   SQL = await window.initSqlJs({ locateFile: filename => new URL(`./vendor/${filename}`, import.meta.url).href });
   storage = await openStorage(SQL);
   rows = await storage.read();
+  refreshRepositories = setupRepositories({ storage, change, node, button, notify });
+  await refreshRepositories();
   if (updates) updates.onmessage = async () => {
     try {
       rows = await storage.read();
       render();
+      await refreshRepositories();
     } catch {
       notify('無法重新讀取資料，請重新整理頁面。');
     }
   };
-  for (const id of ['add', 'all', 'favorites', 'export', 'import', 'search', 'sort']) $(id).disabled = false;
+  for (const id of ['add', 'all', 'favorites', 'export', 'import', 'search', 'sort', 'addRepository']) $(id).disabled = false;
   document.querySelector('.storage').classList.add('ready');
   render();
 } catch {
