@@ -18,6 +18,7 @@ let storage;
 let refreshRepositories;
 let rows = [];
 let view = 'all';
+const pages = { all: '全部提示詞', favorites: '我的收藏', github: 'GitHub 紀錄', backup: '資料備份' };
 let activeTag = '';
 let editing = null;
 let busy = false;
@@ -47,6 +48,14 @@ function notify(message) {
 function switchView(next) {
   view = next;
   activeTag = '';
+  $('pageTitle').textContent = pages[next];
+  for (const id of Object.keys(pages)) {
+    if (id === next) $(id).setAttribute('aria-current', 'page');
+    else $(id).removeAttribute('aria-current');
+  }
+  $('prompt-library').hidden = next === 'github' || next === 'backup';
+  $('github-library').hidden = next !== 'github';
+  $('backup-library').hidden = next !== 'backup';
   render();
 }
 
@@ -97,9 +106,7 @@ function render() {
   if (!tags.includes(activeTag)) activeTag = '';
   $('total').textContent = rows.length;
   $('starCount').textContent = favorites.length;
-  $('all').setAttribute('aria-pressed', view === 'all');
-  $('favorites').setAttribute('aria-pressed', view === 'favorites');
-  $('viewTitle').textContent = activeTag || (view === 'favorites' ? '我的收藏' : '全部提示詞');
+  $('viewTitle').textContent = activeTag || '提示詞清單';
   $('tags').replaceChildren(...tags.map(tag => {
     const filter = button(tag, () => { activeTag = activeTag === tag ? '' : tag; render(); });
     filter.setAttribute('aria-pressed', tag === activeTag);
@@ -236,7 +243,7 @@ $('file').onchange = async () => {
     updates?.postMessage('saved');
     rows = await storage.read();
     $('search').value = '';
-    switchView('all');
+    render();
     await refreshRepositories();
     notify(`已匯入 ${backup.count} 則提示詞與 ${backup.repositoryCount} 筆 GitHub 紀錄`);
   } catch (error) {
@@ -251,6 +258,8 @@ editor.oncancel = event => { if (busy) event.preventDefault(); };
 $('add').onclick = () => edit();
 $('all').onclick = () => switchView('all');
 $('favorites').onclick = () => switchView('favorites');
+$('github').onclick = () => switchView('github');
+$('backup').onclick = () => switchView('backup');
 $('search').oninput = $('sort').onchange = render;
 
 try {
@@ -268,7 +277,7 @@ try {
       notify('無法重新讀取資料，請重新整理頁面。');
     }
   };
-  for (const id of ['add', 'all', 'favorites', 'export', 'import', 'search', 'sort', 'addRepository']) $(id).disabled = false;
+  for (const id of ['add', 'all', 'favorites', 'github', 'backup', 'export', 'import', 'search', 'sort', 'addRepository']) $(id).disabled = false;
   document.querySelector('.storage').classList.add('ready');
   render();
 } catch {

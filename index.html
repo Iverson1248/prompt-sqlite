@@ -3,48 +3,50 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f5ef">
+  <meta name="theme-color" content="#345ac3">
   <title>提示詞筆記</title>
   <link rel="stylesheet" href="./style.css">
   <script defer src="./vendor/sql-wasm.js"></script>
   <script type="module" src="./app.js"></script>
 </head>
 <body>
-  <header class="top"><div class="frame topline">
-    <a class="brand" href="./"><span class="mark" aria-hidden="true">✳</span> 提示詞筆記</a>
+  <aside class="sidebar">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true">▤</span> 提示詞筆記</a>
+    <nav class="views" aria-label="功能選單">
+      <button id="all" aria-current="page" aria-controls="prompt-library" disabled><span aria-hidden="true">▤</span> 全部提示詞 <b id="total">0</b></button>
+      <button id="favorites" aria-controls="prompt-library" disabled><span aria-hidden="true">☆</span> 我的收藏 <b id="starCount">0</b></button>
+      <button id="github" aria-controls="github-library" disabled><span aria-hidden="true">↗</span> GitHub 紀錄</button>
+      <button id="backup" aria-controls="backup-library" disabled><span aria-hidden="true">⇅</span> 資料備份</button>
+    </nav>
+  </aside>
+  <header class="top">
+    <h1 id="pageTitle">全部提示詞</h1>
     <span class="storage"><i></i> 本機 SQLite</span>
-  </div></header>
+  </header>
   <main class="frame">
-    <section class="intro">
-      <div><h1>我的提示詞庫</h1><p>收好寫過的提示詞，下次直接用。</p></div>
-      <button id="add" class="primary" disabled><span aria-hidden="true">＋</span> 新增提示詞</button>
-    </section>
-    <div class="layout">
-      <aside aria-label="提示詞篩選">
-        <nav class="views" aria-label="檢視">
-          <button id="all" aria-pressed="true" disabled><span aria-hidden="true">▤</span> 全部提示詞 <b id="total">0</b></button>
-          <button id="favorites" aria-pressed="false" disabled><span aria-hidden="true">☆</span> 我的收藏 <b id="starCount">0</b></button>
-        </nav>
-        <div class="tagPanel"><h2>標籤</h2><div id="tags"></div></div>
-        <div class="tagPanel"><a href="#github-library">GitHub 紀錄 ↓</a></div>
-        <div class="backup"><h2>資料備份</h2>
-          <button id="export" disabled>↓ 匯出 SQLite</button>
-          <button id="import" disabled>↑ 匯入備份</button>
-          <input id="file" type="file" accept=".sqlite,.sqlite3,.db" hidden>
-        </div>
-      </aside>
-      <section class="library" aria-label="提示詞清單">
+      <section id="prompt-library" class="panel" aria-label="提示詞清單">
         <div class="toolbar">
           <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜尋標題、內容、標籤…" aria-label="搜尋提示詞" disabled></label>
           <select id="sort" aria-label="排序" disabled><option value="recent">最近更新</option><option value="oldest">最早更新</option><option value="title">標題排序</option></select>
+          <button id="add" class="primary" disabled>＋ 新增提示詞</button>
         </div>
-        <div class="results"><h2 id="viewTitle">全部提示詞</h2><span id="count"></span></div>
+        <div class="tagPanel"><h2>標籤</h2><div id="tags"></div></div>
+        <div class="results"><h2 id="viewTitle">提示詞清單</h2><span id="count"></span></div>
         <div id="cards"><div class="empty"><p>正在開啟 SQLite 資料庫…</p></div></div>
       </section>
-    </div>
-    <section id="github-library" aria-labelledby="github-heading">
-      <div class="results"><h2 id="github-heading">GitHub 紀錄</h2><button id="addRepository" class="primary" disabled>＋ 新增紀錄</button></div>
+    <section id="github-library" class="panel" aria-labelledby="github-heading" hidden>
+      <div class="toolbar githubToolbar"><button id="addRepository" class="primary" disabled>＋ 新增紀錄</button></div>
+      <div class="results"><h2 id="github-heading">儲存庫清單</h2></div>
       <div id="repositoryCards" class="repositoryCards"></div>
+    </section>
+    <section id="backup-library" class="panel" aria-labelledby="backup-heading" hidden>
+      <div class="results"><h2 id="backup-heading">SQLite 備份</h2></div>
+      <div class="backupBody">
+        <p>備份包含提示詞與 GitHub 紀錄。匯入前會請你確認是否取代目前的資料。</p>
+        <div class="toolbar"><button id="export" class="primary" disabled>↓ 匯出 SQLite</button>
+          <button id="import" disabled>↑ 匯入備份</button></div>
+        <input id="file" type="file" accept=".sqlite,.sqlite3,.db" hidden>
+      </div>
     </section>
   </main>
   <dialog id="editor">
